@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ULTRA</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;background:#080808;color:white;
+font-family:Arial,sans-serif;text-align:center;
+}
+main{max-width:600px;margin:auto;padding:25px 18px}
+h1{color:#ff3030;letter-spacing:10px;font-size:42px}
+.orb{
+width:160px;height:160px;margin:25px auto;
+border:3px solid #ff3030;border-radius:50%;
+display:grid;place-items:center;
+box-shadow:0 0 30px #ff2020,inset 0 0 25px #a00000;
+background:radial-gradient(circle,#a00000,#160000);
+font-size:65px;font-weight:bold;color:#ff4444;
+}
+button{
+background:#a90000;color:white;border:1px solid #ff4444;
+border-radius:12px;padding:15px;font-size:17px;
+cursor:pointer;
+}
+#mic{width:100%;font-size:21px}
+#status{color:#ff7777;min-height:25px}
+#chat{
+background:#181818;border:1px solid #444;
+border-radius:12px;padding:15px;text-align:left;
+min-height:110px;max-height:260px;overflow:auto;
+white-space:pre-wrap;overflow-wrap:anywhere;
+}
+input{
+width:100%;padding:14px;background:#181818;
+border:1px solid #555;color:white;border-radius:10px;
+font-size:16px;margin:12px 0;
+}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>ULTRA</h1>
+<div class="orb">U</div>
+<p id="status">ULTRA Online</p>
+<button id="mic">🎙️ Speak to ULTRA</button>
+<input id="command" placeholder="Type your command">
+<button id="send">Send</button>
+<div id="chat" role="log">ULTRA: मैं तैयार हूँ।</div>
+<div class="actions">
+<button id="google">Google</button>
+<button id="youtube">YouTube</button>
+<button id="whatsapp">WhatsApp</button>
+<button id="gmail">Gmail</button>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function log(who,msg){
+$("chat").textContent+="\n"+who+": "+msg;
+$("chat").scrollTop=$("chat").scrollHeight;
+}
+function reply(msg){
+log("ULTRA",msg);
+if("speechSynthesis" in window){
+speechSynthesis.cancel();
+const u=new SpeechSynthesisUtterance(msg);
+u.lang="hi-IN";
+speechSynthesis.speak(u);
+}
+}
+function run(raw){
+const s=raw.trim();
+if(!s)return;
+log("You",s);
+const t=s.toLowerCase();
+if(t.includes("youtube")||t.includes("यूट्यूब")){
+reply("YouTube खोल रहा हूँ।");
+location.href="https://www.youtube.com";
+}else if(t.includes("gmail")||t.includes("जीमेल")){
+reply("Gmail खोल रहा हूँ।");
+location.href="https://mail.google.com";
+}else if(t.includes("whatsapp")||t.includes("व्हाट्सएप")){
+reply("WhatsApp खोल रहा हूँ।");
+location.href="https://wa.me/";
+}else if(t.includes("time")||t.includes("समय")||t.includes("बजे")){
+reply("अभी समय है "+new Date().toLocaleTimeString("hi-IN"));
+}else if(t.includes("search")||t.includes("सर्च")){
+location.href="https://www.google.com/search?q="+encodeURIComponent(s.replace(/search|सर्च/gi,"").trim());
+}else if(t.includes("hello")||t.includes("hi")||t.includes("नमस्ते")){
+reply("नमस्ते! मैं ULTRA हूँ।");
+}else{
+reply("यह कमांड अभी उपलब्ध नहीं है।");
+}
+}
+$("send").onclick=()=>{
+run($("command").value);
+$("command").value="";
+};
+$("command").onkeydown=e=>{
+if(e.key==="Enter")$("send").click();
+};
+$("google").onclick=()=>location.href="https://www.google.com";
+$("youtube").onclick=()=>run("YouTube");
+$("gmail").onclick=()=>run("Gmail");
+$("whatsapp").onclick=()=>run("WhatsApp");
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec;
+if(SR){
+rec=new SR();
+rec.lang="hi-IN";
+rec.interimResults=false;
+rec.onstart=()=>{$("status").textContent="Listening...";};
+rec.onend=()=>{$("status").textContent="ULTRA Online";};
+rec.onresult=e=>run(e.results[0][0].transcript);
+rec.onerror=e=>{$("status").textContent="Mic: "+e.error;};
+$("mic").onclick=()=>{
+try{rec.start();}catch(e){}
+};
+}else{
+$("mic").onclick=()=>reply("इस ब्राउज़र में वॉइस उपलब्ध नहीं है।");
+}
+</script>
+</body>
+</html>
